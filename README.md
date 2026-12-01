@@ -40,6 +40,27 @@ npm run dev
 
 Set `VITE_API_URL` in `.env` to the base URL of the API. For local development, the example file points to `http://localhost:5000`. Vite prints the web app URL when the development server starts.
 
+## Deploy the frontend to Vercel
+
+Create a Vercel project from this repository with:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `frontend` |
+| Framework Preset | Vite |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+
+Set the Vercel environment variable:
+
+```env
+VITE_API_URL=https://your-api-project.vercel.app
+```
+
+Use only the API origin. Do not include `/api` in `VITE_API_URL`.
+
+If you change `VITE_API_URL`, redeploy the frontend because Vite embeds this value at build time. The backend’s `CLIENT_URL` must contain this Vercel frontend origin or browser requests will be blocked by CORS.
+
 ## Available scripts
 
 | Command | Purpose |

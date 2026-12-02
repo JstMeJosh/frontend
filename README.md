@@ -61,6 +61,12 @@ Use only the API origin. Do not include `/api` in `VITE_API_URL`.
 
 If you change `VITE_API_URL`, redeploy the frontend because Vite embeds this value at build time. The backend’s `CLIENT_URL` must contain this Vercel frontend origin or browser requests will be blocked by CORS.
 
+## Installable PWA
+
+Production builds are installable as a PWA. The app includes a web manifest, 192px and 512px PNG icons, and a service worker that caches the app shell for faster loads and offline fallback. API requests are never cached by the service worker, so fee and payment data always stays live.
+
+On desktop Chrome or Edge, use the browser’s **Install app** action. On iOS Safari, use **Share → Add to Home Screen**. The service worker is registered only in production builds.
+
 ## Available scripts
 
 | Command | Purpose |

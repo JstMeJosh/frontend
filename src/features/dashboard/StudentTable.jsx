@@ -152,7 +152,7 @@ function StudentCard(props) {
           </span>
         )}
       </div>
-      <GuardianContact student={student} className="mt-2 text-xs text-slate-500" />
+      <GuardianContact student={student} className="mt-2 text-xs" />
       <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3">
         <MoneyCell label="Fee" amount={student.termFeeKobo} />
         <MoneyCell label="Paid" amount={student.paidKobo} />
@@ -173,7 +173,7 @@ function StudentRow(props) {
         <p className="font-semibold text-slate-900">{student.name}</p>
         <GuardianContact
           student={student}
-          className="mt-0.5 text-xs text-slate-500"
+          className="mt-1 text-xs"
           showGuardianLabel
         />
         {student.archivedAt && (
@@ -197,25 +197,41 @@ function StudentRow(props) {
   );
 }
 
-function GuardianContact({ student, className, showGuardianLabel = false }) {
+function GuardianContact({ student, className = "", showGuardianLabel = false }) {
   if (!student.guardianName && !student.guardianPhone) return null;
 
+  const phone = student.guardianPhone?.trim();
+  const telHref = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : "";
+  const guardianLabel = student.guardianName
+    ? `${showGuardianLabel ? "Guardian: " : ""}${student.guardianName}`
+    : phone && showGuardianLabel
+      ? "Guardian"
+      : "";
+
   return (
-    <p className={className}>
-      {showGuardianLabel && student.guardianName ? "Guardian: " : ""}
-      {student.guardianName || (student.guardianPhone ? "Guardian" : "")}
-      {student.guardianPhone && (
-        <>
-          {student.guardianName ? " · " : showGuardianLabel ? ": " : " · "}
-          <a
-            href={`tel:${student.guardianPhone.replace(/[^\d+]/g, "")}`}
-            className="hover:text-emerald-800 hover:underline"
-          >
-            {student.guardianPhone}
-          </a>
-        </>
+    <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 ${className}`}>
+      {guardianLabel && (
+        <span className="font-semibold text-slate-700">{guardianLabel}</span>
       )}
-    </p>
+      {phone && (
+        <a
+          href={telHref}
+          className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 font-extrabold text-emerald-900 ring-1 ring-emerald-300 transition hover:bg-emerald-200 hover:text-emerald-950"
+          aria-label={`Call guardian ${phone}`}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            className="h-3.5 w-3.5 shrink-0 text-emerald-700"
+          >
+            <path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24c1.1.37 2.27.57 3.48.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A18 18 0 0 1 3 3a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.21.2 2.38.57 3.48a1 1 0 0 1-.24 1l-2.23 2.32Z" />
+          </svg>
+          <span className="uppercase tracking-wide text-emerald-700">Call</span>
+          <span className="text-emerald-950">{phone}</span>
+        </a>
+      )}
+    </div>
   );
 }
 

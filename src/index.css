@@ -22,15 +22,17 @@ body {
   margin: 0;
 }
 
-button,
-input,
-select {
-  font: inherit;
-}
+@layer base {
+  button,
+  input,
+  select {
+    font: inherit;
+  }
 
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 @layer components {

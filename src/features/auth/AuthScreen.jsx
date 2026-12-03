@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import FormField from "../../components/FormField";
 import { loginSchool, registerSchool } from "../../services/authService";
 import { getErrorMessage } from "../../utils/errors";
@@ -7,6 +7,14 @@ function AuthScreen({ onSuccess }) {
   const [mode, setMode] = useState("login");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [installHint, setInstallHint] = useState("");
+  const [isInstalled, setIsInstalled] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (window.matchMedia("(display-mode: standalone)").matches ||
+        Boolean(window.navigator.standalone)),
+  );
   const [form, setForm] = useState({
     schoolName: "",
     ownerName: "",
@@ -14,6 +22,45 @@ function AuthScreen({ onSuccess }) {
     password: "",
     currentTerm: "",
   });
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (event) => {
+      event.preventDefault();
+      setInstallPrompt(event);
+      setInstallHint("");
+    };
+    const handleAppInstalled = () => {
+      setInstallPrompt(null);
+      setIsInstalled(true);
+      setInstallHint("");
+    };
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    window.addEventListener("appinstalled", handleAppInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", handleAppInstalled);
+    };
+  }, []);
+
+  const handleInstall = async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const { outcome } = await installPrompt.userChoice;
+      if (outcome === "accepted") {
+        setInstallPrompt(null);
+        setIsInstalled(true);
+        setInstallHint("");
+      } else {
+        setInstallHint("You can install it anytime from the browser menu.");
+      }
+      return;
+    }
+
+    setInstallHint(
+      "Open your browser menu and choose Install app or Add to Home Screen.",
+    );
+  };
 
   const update = (event) => {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -69,6 +116,51 @@ function AuthScreen({ onSuccess }) {
             <p className="mt-1 text-sm text-slate-500">Fees, made easier.</p>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <div className="mb-6 flex flex-col gap-3 rounded-xl bg-emerald-950 px-4 py-3 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-800/70">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-5 w-5"
+                  >
+                    <path d="M12 3v12" />
+                    <path d="m7 10 5 5 5-5" />
+                    <path d="M5 21h14" />
+                  </svg>
+                </span>
+                <div>
+                  <p className="text-sm font-extrabold">Install SchoolLedger</p>
+                  <p className="text-xs text-emerald-100">
+                    Open it like an app from your phone or laptop.
+                  </p>
+                </div>
+              </div>
+              {isInstalled ? (
+                <span className="shrink-0 rounded-lg bg-emerald-400 px-4 py-2 text-center text-sm font-extrabold text-emerald-950 shadow-sm">
+                  Installed ✓
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleInstall}
+                  className="shrink-0 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-400"
+                >
+                  Install
+                </button>
+              )}
+            </div>
+            {installHint && (
+              <p className="mb-5 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900">
+                {installHint}
+              </p>
+            )}
+
             <p className="text-sm font-semibold text-emerald-700">
               {mode === "login" ? "Welcome back" : "Start a school account"}
             </p>
